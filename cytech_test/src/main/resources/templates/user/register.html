@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ユーザー新規登録</title>
+</head>
+<body>
+
+<h2>ユーザー新規登録</h2>
+
+<form th:action="@{/register/submit}" method="post">
+
+    <div>
+        <label>ユーザー名：</label>
+        <input type="text" name="userName" required>
+    </div>
+
+    <div>
+        <label>ユーザー名（カナ）：</label>
+        <input type="text" name="userNameKana" required>
+    </div>
+
+    <div>
+        <label>メールアドレス：</label>
+        <input type="email" name="email" required>
+    </div>
+
+    <div>
+        <label>パスワード：</label>
+        <input type="password" name="password" required>
+    </div>
+
+    <div>
+        <label>パスワード（確認用）：</label>
+        <input type="password" name="confirmPassword" required>
+    </div>
+
+    <div>
+        <button type="submit">登録</button>
+    </div>
+
+    <div th:if="${error}">
+        <p th:text="${error}" style="color:red;"></p>
+    </div>
+
+</form>
+
+</body>
+</html>

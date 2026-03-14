@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>商品一覧</title>
+
+    <style>
+        .list-container { display: flex; flex-wrap: wrap; gap: 20px; }
+        .item-box {
+            width: 220px;
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 6px;
+            background: #fafafa;
+            text-align: center;
+        }
+        .item-box img {
+            width: 100%;
+            height: auto;
+            cursor: pointer;
+        }
+        .name { font-weight: bold; margin-top: 10px; }
+        .price { margin-top: 5px; }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="layout/header :: header_fragment"></div>
+
+<h2>商品一覧</h2>
+
+<div class="list-container">
+
+    <div class="item-box" th:each="p : ${products}">
+
+        <!-- 商品画像クリックで詳細へ -->
+		<a th:href="@{/product/detail/{id}(id=${p.productId})}">
+			<img th:src="${p.imgPath != null} ?
+			             @{/img/{path}(path=${p.imgPath})} :
+			             @{/img/noimage.png}"
+			     alt="商品画像"
+			     class="product-image">
+		</a>
+
+        <!-- 商品名クリックでも詳細へ -->
+        <a th:href="@{/product/detail/{id}(id=${p.productId})}">
+            <div class="name" th:text="${p.productName}"></div>
+        </a>
+
+        <div class="price">
+            メーカー：
+            <span th:text="${companyNameMap[p.companyId]}"></span>
+        </div>
+
+        <div class="price">
+            税抜：<span th:text="${p.price}"></span> 円
+        </div>
+
+        <div class="price">
+            税込：<span th:text="${p.includeTax}"></span> 円
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

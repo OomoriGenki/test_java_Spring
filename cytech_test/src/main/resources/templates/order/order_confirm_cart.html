@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>購入確認（カート）</title>
+
+    <style>
+        .container { max-width: 700px; margin: 0 auto; }
+        .box { background: #f8f8f8; padding: 15px; border-radius: 6px; margin-bottom: 20px; }
+        .label { font-weight: bold; }
+        button {
+            padding: 10px 20px; background: #0275d8; color: white;
+            border: none; border-radius: 4px; cursor: pointer;
+        }
+        button:hover { background: #025aa5; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+        th { background: #eee; }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="layout/header :: header_fragment"></div>
+
+<div class="container">
+
+    <h2>購入内容の確認</h2>
+
+    <!-- 購入者情報 -->
+    <div class="box">
+        <p><span class="label">名前：</span> <span th:text="${form.userName}"></span></p>
+        <p><span class="label">住所：</span> <span th:text="${form.address}"></span></p>
+        <p><span class="label">アパート名：</span> <span th:text="${form.apartment}"></span></p>
+
+        <!-- カード番号（下4桁のみ表示） -->
+        <p>
+            <span class="label">カード番号：</span>
+            <span th:text="${'************' + form.cardNumber.substring(form.cardNumber.length() - 4)}"></span>
+        </p>
+    </div>
+
+    <!-- カート内の商品一覧 -->
+    <div class="box">
+        <p><span class="label">カート内の商品</span></p>
+
+        <table>
+            <tr>
+                <th>商品名</th>
+                <th>数量</th>
+                <th>税込価格</th>
+                <th>小計</th>
+            </tr>
+
+            <tr th:each="cart : ${cartList}">
+                <td th:text="${cart.product.productName}"></td>
+                <td th:text="${cart.quantity}"></td>
+                <td th:text="${cart.product.includeTax}"></td>
+                <td th:text="${cart.product.includeTax * cart.quantity}"></td>
+            </tr>
+        </table>
+
+        <p style="margin-top: 10px;">
+            <span class="label">合計金額（税込）：</span>
+            <span th:text="${total}"></span> 円
+        </p>
+    </div>
+
+    <!-- 戻るボタン（購入情報入力画面へ） -->
+    <form th:action="@{/order/cart/detail}" method="get" style="display:inline;">
+        <button type="submit">編集する</button>
+    </form>
+
+    <!-- 購入確定ボタン -->
+    <form th:action="@{/order/cart/complete}" method="post" style="display:inline;">
+        <input type="hidden" name="userName" th:value="${form.userName}">
+        <input type="hidden" name="address" th:value="${form.address}">
+        <input type="hidden" name="apartment" th:value="${form.apartment}">
+        <input type="hidden" name="cardNumber" th:value="${form.cardNumber}">
+        <button type="submit">購入を確定する</button>
+    </form>
+
+</div>
+
+</body>
+</html>

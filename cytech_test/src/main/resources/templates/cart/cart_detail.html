@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>カート内詳細</title>
+
+    <style>
+        .container { max-width: 900px; margin: 0 auto; display: flex; gap: 30px; }
+        .left { width: 65%; }
+        .right { width: 30%; background: #f8f8f8; padding: 15px; border-radius: 6px; }
+        .item { border-bottom: 1px solid #ddd; padding: 15px 0; display: flex; gap: 20px; }
+        .label { font-weight: bold; }
+        button {
+            padding: 8px 15px; background: #0275d8; color: white;
+            border: none; border-radius: 4px; cursor: pointer;
+        }
+        button:hover { background: #025aa5; }
+        .delete-btn { background: #d9534f; }
+        .delete-btn:hover { background: #c9302c; }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="layout/header :: header_fragment"></div>
+
+<h2 style="text-align:center;">カート内詳細</h2>
+
+<div class="container">
+
+    <!-- 左側：商品一覧 -->
+    <div class="left">
+
+        <div th:each="cart : ${cartList}" class="item">
+
+            <img th:src="@{/img/{path}(path=${cart.product.imgPath})}"
+                 alt="商品画像" style="width:120px; height:auto;">
+
+            <div>
+                <p><span class="label">商品名：</span> <span th:text="${cart.product.productName}"></span></p>
+
+                <!-- 数量変更 -->
+                <form th:action="@{/cart/update}" method="post">
+                    <input type="hidden" name="cartId" th:value="${cart.cartId}">
+                    <select name="quantity">
+                        <option th:each="i : ${#numbers.sequence(1, cart.product.stock)}"
+                                th:value="${i}"
+                                th:selected="${i == cart.quantity}"
+                                th:text="${i}">
+                        </option>
+                    </select>
+                    <button type="submit">変更</button>
+                </form>
+
+                <p><span class="label">価格（税込）：</span>
+                    <span th:text="${cart.product.includeTax}"></span> 円
+                </p>
+
+                <p><span class="label">小計：</span>
+                    <span th:text="${cart.product.includeTax * cart.quantity}"></span> 円
+                </p>
+
+                <!-- 削除ボタン -->
+                <form th:action="@{/cart/delete}" method="post">
+                    <input type="hidden" name="cartId" th:value="${cart.cartId}">
+                    <button type="submit" class="delete-btn">削除</button>
+                </form>
+            </div>
+
+        </div>
+
+    </div>
+
+	<!-- 右側：サイドバー -->
+	<div class="right">
+
+	    <h3>カート合計</h3>
+
+	    <p><span class="label">合計（税込）：</span>
+	        <span th:text="${total}"></span> 円
+	    </p>
+
+	    <!-- レジに進む（カート内全商品購入用） -->
+	    <form th:action="@{/order/cart/detail}" method="get">
+	        <button type="submit">レジに進む</button>
+	    </form>
+
+	</div>
+
+</div>
+
+</body>
+</html>

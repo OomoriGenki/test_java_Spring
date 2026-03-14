@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>購入確認</title>
+
+    <style>
+        .container { max-width: 700px; margin: 0 auto; }
+        .box { background: #f8f8f8; padding: 15px; border-radius: 6px; margin-bottom: 20px; }
+        .label { font-weight: bold; }
+        button {
+            padding: 10px 20px; background: #0275d8; color: white;
+            border: none; border-radius: 4px; cursor: pointer;
+        }
+        button:hover { background: #025aa5; }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="layout/header :: header_fragment"></div>
+
+<div class="container">
+
+    <h2>購入内容の確認</h2>
+
+    <!-- 購入者情報 -->
+    <div class="box">
+        <p><span class="label">名前：</span> <span th:text="${form.userName}"></span></p>
+        <p><span class="label">住所：</span> <span th:text="${form.address}"></span></p>
+        <p><span class="label">アパート名：</span> <span th:text="${form.apartment}"></span></p>
+
+        <!-- ★ カード番号は伏字で表示（下4桁のみ） -->
+        <p>
+            <span class="label">カード番号：</span>
+            <span th:text="${'************' + form.cardNumber.substring(form.cardNumber.length() - 4)}"></span>
+        </p>
+    </div>
+
+    <!-- 商品情報 -->
+    <div class="box">
+        <p><span class="label">商品名：</span> <span th:text="${product.productName}"></span></p>
+        <p><span class="label">数量：</span> <span th:text="${form.quantity}"></span></p>
+        <p>
+            <span class="label">合計金額（税込）：</span>
+            <span th:text="${form.price * form.quantity}"></span> 円
+        </p>
+    </div>
+
+    <!-- 編集ボタン（購入品詳細画面へ戻る） -->
+    <form th:action="@{/order/detail}" method="get" style="display:inline;">
+        <input type="hidden" name="id" th:value="${product.productId}">
+        <input type="hidden" name="quantity" th:value="${form.quantity}">
+        <button type="submit">編集する</button>
+    </form>
+
+    <!-- 購入確定ボタン（完了画面へ） -->
+    <form th:action="@{/order/complete}" method="post" style="display:inline;">
+        <input type="hidden" name="productId" th:value="${product.productId}">
+        <input type="hidden" name="quantity" th:value="${form.quantity}">
+        <input type="hidden" name="price" th:value="${form.price}">
+        <input type="hidden" name="userName" th:value="${form.userName}">
+        <input type="hidden" name="address" th:value="${form.address}">
+        <input type="hidden" name="apartment" th:value="${form.apartment}">
+        <input type="hidden" name="cardNumber" th:value="${form.cardNumber}">
+        <button type="submit">購入を確定する</button>
+    </form>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>商品詳細</title>
+
+    <style>
+        .container { display: flex; gap: 30px; }
+        .left { width: 60%; }
+        .right { width: 30%; border: 1px solid #ccc; padding: 15px; }
+        .product-img { width: 100%; height: auto; }
+        .review-box { border-bottom: 1px solid #ddd; padding: 10px 0; }
+        .star { color: gold; }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="layout/header :: header_fragment"></div>
+
+<h2 th:text="${product.productName}"></h2>
+
+<div class="container">
+
+    <!-- 左側：商品情報 -->
+    <div class="left">
+
+        <!-- 商品画像（null 対応） -->
+        <img class="product-img"
+             th:src="${product.imgPath != null} ? @{/img/{path}(path=${product.imgPath})} : @{/img/noimage.png}"
+             alt="商品画像">
+
+        <p>メーカー：<span th:text="${companyName}"></span></p>
+        <p>カテゴリ：<span th:text="${categoryName}"></span></p>
+        <p>価格（税抜）：<span th:text="${product.price}"></span> 円</p>
+        <p>価格（税込）：<span th:text="${product.includeTax}"></span> 円</p>
+        <p>在庫：<span th:text="${product.stock}"></span> 個</p>
+
+        <h3>口コミ</h3>
+
+        <!-- 口コミがない場合 -->
+        <p th:if="${#lists.isEmpty(reviews)}">口コミはありません</p>
+
+        <!-- 口コミ一覧 -->
+        <div th:each="rev : ${reviews}" class="review-box">
+
+            <p>ユーザー名：<span th:text="${rev.dummyUserName}"></span></p>
+            <p>投稿日：<span th:text="${#temporals.format(rev.createdAt, 'yyyy/MM/dd')}"></span></p>
+
+            <!-- 星評価 -->
+            <p>
+                <span th:each="i : ${#numbers.sequence(1, rev.rating)}" class="star">★</span>
+                <span th:each="i : ${#numbers.sequence(rev.rating + 1, 5)}">☆</span>
+            </p>
+
+            <p th:text="${rev.comment}"></p>
+
+            <!-- レビュー画像（null 対応） -->
+            <img th:if="${rev.reviewImgPath != null}"
+                 th:src="@{/img/{path}(path=${rev.reviewImgPath})}"
+                 alt="レビュー画像"
+                 style="width:150px; height:auto;">
+        </div>
+
+    </div>
+
+    <!-- 右側：サイドバー -->
+    <div class="right">
+
+        <h3>購入</h3>
+
+        <!-- ★ カート追加フォーム（POST） -->
+        <form th:action="@{/cart/add}" method="post">
+
+            <input type="hidden" name="id" th:value="${product.productId}">
+
+            <p>数量：</p>
+            <select name="quantity">
+                <option th:each="i : ${#numbers.sequence(1, product.stock)}"
+                        th:value="${i}"
+                        th:text="${i}">
+                </option>
+            </select>
+
+            <p>価格（税抜）：<span th:text="${product.price}"></span> 円</p>
+            <p>価格（税込）：<span th:text="${product.includeTax}"></span> 円</p>
+
+            <button type="submit">カートに入れる</button>
+        </form>
+
+        <!-- 単品購入 -->
+        <a th:href="@{/order/detail(id=${product.productId})}">
+            <button>単品購入</button>
+        </a>
+
+        <!-- 口コミを書く -->
+        <a th:href="@{/review/write/{id}(id=${product.productId})}">
+            <button>口コミを書く</button>
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

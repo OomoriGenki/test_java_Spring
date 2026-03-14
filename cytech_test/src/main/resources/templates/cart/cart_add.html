@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>カートに追加しました</title>
+
+    <style>
+        .container { max-width: 700px; margin: 0 auto; }
+        .box { background: #f8f8f8; padding: 15px; border-radius: 6px; margin-top: 20px; }
+        .label { font-weight: bold; }
+        button {
+            padding: 10px 20px; background: #0275d8; color: white;
+            border: none; border-radius: 4px; cursor: pointer; margin: 10px;
+        }
+        button:hover { background: #025aa5; }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="layout/header :: header_fragment"></div>
+
+<div class="container">
+
+    <h2>カートに追加しました</h2>
+
+    <div class="box">
+        <img th:src="@{/img/{path}(path=${product.imgPath})}" alt="商品画像" style="width:200px; height:auto;">
+
+        <p><span class="label">商品名：</span> <span th:text="${product.productName}"></span></p>
+        <p><span class="label">数量：</span> <span th:text="${quantity}"></span></p>
+        <p><span class="label">カート内の合計（税込）：</span>
+            <span th:text="${total}"></span> 円
+        </p>
+    </div>
+
+    <!-- ★ カートに入れる（DB保存） -->
+    <form th:action="@{/cart/add}" method="post" style="display:inline;">
+        <input type="hidden" name="id" th:value="${product.productId}">
+        <input type="hidden" name="quantity" th:value="${quantity}">
+        <button type="submit">カートに入れる</button>
+    </form>
+
+    <!-- カート内詳細画面へ -->
+    <form th:action="@{/cart/detail}" method="get" style="display:inline;">
+        <button type="submit">カートに移動</button>
+    </form>
+
+    <!-- TOP画面へ戻る -->
+    <form th:action="@{/top}" method="get" style="display:inline;">
+        <button type="submit">TOP画面に戻る</button>
+    </form>
+
+</div>
+
+</body>
+</html>

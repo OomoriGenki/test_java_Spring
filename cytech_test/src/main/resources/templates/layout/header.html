@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        header {
+            background: #222;
+            color: white;
+            padding: 10px 20px;
+            margin-bottom: 30px;
+        }
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header-left {
+            font-size: 16px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .search-box input {
+            padding: 6px;
+            border-radius: 4px 0 0 4px;
+            border: none;
+        }
+        .search-box button {
+            padding: 6px 12px;
+            background: #555;
+            color: white;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+        select {
+            padding: 6px;
+            border-radius: 4px;
+        }
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 6px 12px;
+            background: #0275d8;
+            border-radius: 4px;
+        }
+        .nav-link:hover { background: #025aa5; }
+    </style>
+</head>
+
+<body>
+
+<!-- ★ fragment を header ではなく div に付ける -->
+<div th:fragment="header_fragment">
+    <header>
+        <div class="header-container">
+
+            <!-- 左側：ユーザー名 -->
+            <div class="header-left">
+                <span th:if="${loginUserName != null}"
+                      th:text="${loginUserName} + ' さん'"></span>
+
+                <span th:if="${loginUserName == null}">
+                    ゲスト さん
+                </span>
+            </div>
+
+            <!-- 右側：検索・カテゴリー・マイページ・ログアウト -->
+            <div class="header-right">
+
+                <form class="search-box" th:action="@{/products}" method="get">
+                    <input type="text" name="keyword" placeholder="キーワード">
+                    <button type="submit">検索</button>
+                </form>
+
+				<select onchange="if(this.value) location.href=this.value">
+				    <option value="">カテゴリー</option>
+				    <option th:each="cat : ${categories}"
+				            th:value="@{/category/{id}(id=${cat.categoryId})}"
+				            th:text="${cat.categoryName}">
+				    </option>
+				</select>
+
+                <a th:href="@{/mypage}" class="nav-link">マイページ</a>
+                <a th:href="@{/logout}" style="color:#ccc; font-size:12px; text-decoration:none;">
+                    ログアウト
+                </a>
+            </div>
+
+        </div>
+    </header>
+</div>
+
+</body>
+</html>

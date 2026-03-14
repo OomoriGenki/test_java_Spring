@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>口コミ投稿</title>
+
+    <style>
+        .container { max-width: 700px; margin: 0 auto; }
+        .form-box { background: #f8f8f8; padding: 20px; border-radius: 6px; margin-top: 20px; }
+        label { font-weight: bold; display: block; margin-top: 15px; }
+        input, textarea, select {
+            width: 100%; padding: 8px; margin-top: 5px;
+            border: 1px solid #ccc; border-radius: 4px;
+        }
+        button {
+            margin-top: 20px; padding: 10px 20px;
+            background: #0275d8; color: white;
+            border: none; border-radius: 4px; cursor: pointer;
+        }
+        button:hover { background: #025aa5; }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="layout/header :: header_fragment"></div>
+
+<div class="container">
+
+    <h2>口コミ投稿</h2>
+
+    <div class="form-box">
+
+        <!-- ★ 口コミ投稿フォーム -->
+        <form th:action="@{/review/write}" method="post" enctype="multipart/form-data">
+
+            <!-- 商品ID（hidden） -->
+            <input type="hidden" name="productId" th:value="${productId}">
+
+            <!-- ユーザー名 -->
+            <label>ユーザー名（必須）</label>
+            <input type="text" name="dummyUserName" required>
+
+            <!-- メールアドレス -->
+            <label>メールアドレス（必須）</label>
+            <input type="email" name="email" required>
+
+            <!-- 評価 -->
+            <label>評価（1〜5）</label>
+            <select name="rating" required>
+                <option th:each="i : ${#numbers.sequence(1,5)}"
+                        th:value="${i}"
+                        th:text="${i}">
+                </option>
+            </select>
+
+            <!-- コメント -->
+            <label>コメント（300文字以内）</label>
+            <textarea name="comment" maxlength="300" rows="5" required></textarea>
+
+            <!-- 画像 -->
+            <label>画像（任意）</label>
+            <input type="file" name="reviewImg">
+
+            <button type="submit">投稿する</button>
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>
